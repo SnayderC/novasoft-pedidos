@@ -18,3 +18,7 @@ function cargarClientes(select) {
     select.appendChild(opcion);
   });
 }
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { clientes, buscarCliente, cargarClientes };
+}
