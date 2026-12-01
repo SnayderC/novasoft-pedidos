@@ -1,0 +1,12 @@
+{
+  "variante": "premium",
+  "nombre": "NovaSoft Premium",
+  "features": {
+    "clientes": true,
+    "pedidos": true,
+    "calculoIVA": true,
+    "descuentos": true,
+    "reportes": true,
+    "exportacion": true
+  }
+}

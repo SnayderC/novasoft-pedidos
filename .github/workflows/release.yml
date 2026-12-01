@@ -1,0 +1,35 @@
+# Al subir un tag vX.Y.Z se construye, se prueba y se crea el Release con los zips de cada variante.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run validate:config
+      - run: npm test
+      - run: npm run build
+      - name: Empaquetar variantes
+        run: |
+          cd dist
+          zip -r "../novasoft-basica-${GITHUB_REF_NAME}.zip" basica
+          zip -r "../novasoft-premium-${GITHUB_REF_NAME}.zip" premium
+      - name: Crear Release en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" novasoft-*.zip \
+            --title "NovaSoft $GITHUB_REF_NAME" \
+            --notes-file CHANGELOG.md

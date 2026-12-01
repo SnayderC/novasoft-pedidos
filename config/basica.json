@@ -1,0 +1,12 @@
+{
+  "variante": "basica",
+  "nombre": "NovaSoft Básica",
+  "features": {
+    "clientes": true,
+    "pedidos": true,
+    "calculoIVA": true,
+    "descuentos": false,
+    "reportes": false,
+    "exportacion": false
+  }
+}
