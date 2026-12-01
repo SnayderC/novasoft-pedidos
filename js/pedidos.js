@@ -2,7 +2,7 @@
 (function (root) {
   const utils = typeof require === "function" ? require("./utils.js") : root;
 
-  const IVA = 0.15;
+  const IVA = 0.12;
   const COSTO_ENVIO = 2.5;
 
   function calcularSubtotal(items) {
