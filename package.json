@@ -1,0 +1,37 @@
+{
+  "name": "novasoft-pedidos",
+  "version": "1.1.0",
+  "description": "Sistema de pedidos NovaSoft con variantes Básica y Premium (UNEMI - Gestión de la Configuración de Software)",
+  "private": true,
+  "scripts": {
+    "test": "jest --ci",
+    "validate:config": "node scripts/validar-config.js",
+    "build": "node scripts/build.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "js/**/*.js",
+      "scripts/**/*.js",
+      "!js/app.js",
+      "!js/config.js"
+    ],
+    "reporters": [
+      "default",
+      [
+        "jest-junit",
+        {
+          "outputDirectory": "reports",
+          "outputName": "junit.xml"
+        }
+      ]
+    ]
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "jest-junit": "^16.0.0"
+  }
+}

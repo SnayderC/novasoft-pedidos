@@ -1,46 +1,35 @@
-// Lógica principal de pedidos.
+// Lógica principal de pedidos (característica OBLIGATORIA, común a todas las variantes).
+(function (root) {
+  const utils = typeof require === "function" ? require("./utils.js") : root;
 
-const items = [];
+  const IVA = 0.15;
+  const COSTO_ENVIO = 2.5;
 
-function calcularTotal(items) {
-  const subtotal = items.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
-
-return subtotal * 1.15 +2.5;
-
-}
-
-function agregarItem(producto, precio, cantidad) {
-  if (!producto.trim()) {
-    return "Ingresa el nombre del producto.";
+  function calcularSubtotal(items) {
+    return items.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
   }
-  if (!esNumeroPositivo(precio) || !esNumeroPositivo(cantidad)) {
-    return "El precio y la cantidad deben ser mayores que cero.";
+
+  // Total = (subtotal - descuento) + IVA + envío. Carrito vacío => 0.
+  function calcularTotal(items, opciones = {}) {
+    if (items.length === 0) return 0;
+    const descuento = opciones.descuento || 0;
+    const base = calcularSubtotal(items) * (1 - descuento / 100);
+    return base * (1 + IVA) + COSTO_ENVIO;
   }
-  items.push({ producto: producto.trim(), precio, cantidad });
-  return null;
-}
 
-function renderizar() {
-  const lista = document.getElementById("lista-items");
-  lista.innerHTML = "";
-  items.forEach((item) => {
-    const li = document.createElement("li");
-    li.textContent = `${item.producto} x${item.cantidad} — ${formatearMoneda(item.precio * item.cantidad)}`;
-    lista.appendChild(li);
-  });
-  document.getElementById("total").textContent = formatearMoneda(calcularTotal(items));
-}
+  // Devuelve un mensaje de error o null si el ítem se agregó.
+  function agregarItem(items, producto, precio, cantidad) {
+    if (!producto || !producto.trim()) {
+      return "Ingresa el nombre del producto.";
+    }
+    if (!utils.esNumeroPositivo(precio) || !utils.esNumeroPositivo(cantidad)) {
+      return "El precio y la cantidad deben ser mayores que cero.";
+    }
+    items.push({ producto: producto.trim(), precio, cantidad });
+    return null;
+  }
 
-document.addEventListener("DOMContentLoaded", () => {
-  cargarClientes(document.getElementById("cliente"));
-
-  document.getElementById("btn-agregar").addEventListener("click", () => {
-    const producto = document.getElementById("producto").value;
-    const precio = Number(document.getElementById("precio").value);
-    const cantidad = Number(document.getElementById("cantidad").value);
-
-    const error = agregarItem(producto, precio, cantidad);
-    document.getElementById("mensaje").textContent = error || "";
-    if (!error) renderizar();
-  });
-});
+  const api = { IVA, COSTO_ENVIO, calcularSubtotal, calcularTotal, agregarItem };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else Object.assign(root, api);
+})(typeof window !== "undefined" ? window : globalThis);
