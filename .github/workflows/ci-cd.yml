@@ -1,0 +1,108 @@
+name: CI/CD NovaSoft
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------
+  # CI: obtener código -> instalar -> validar -> probar -> construir
+  # ---------------------------------------------------------------
+  integracion:
+    name: Integración continua (build + pruebas)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código fuente
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Validar configuraciones de variantes
+        run: npm run validar --if-present
+
+      - name: Ejecutar pruebas automatizadas
+        run: npm run test:ci
+
+      - name: Registrar resultado de las pruebas
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs");
+            const f = "reports/resultados-pruebas.json";
+            if (!fs.existsSync(f)) { console.log("Sin resultados"); process.exit(0); }
+            const r = JSON.parse(fs.readFileSync(f, "utf8"));
+            const estado = r.success ? "✅ EXITOSO" : "❌ FALLIDO";
+            const lineas = [
+              "## Resultado de las pruebas: " + estado,
+              "",
+              "| Total | Superadas | Fallidas |",
+              "|---|---|---|",
+              `| ${r.numTotalTests} | ${r.numPassedTests} | ${r.numFailedTests} |`
+            ];
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lineas.join("\n") + "\n");
+          '
+
+      - name: Publicar reporte de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-pruebas
+          path: reports/
+
+      - name: Construir / empaquetar la aplicación
+        run: npm run build
+
+      - name: Publicar artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: novasoft-dist
+          path: dist/
+
+  # ---------------------------------------------------------------
+  # CD: solo se ejecuta si el job de CI terminó con éxito
+  #     y el cambio llegó a la rama main.
+  # ---------------------------------------------------------------
+  despliegue:
+    name: Despliegue continuo (GitHub Pages)
+    needs: integracion
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Descargar artefacto construido
+        uses: actions/download-artifact@v4
+        with:
+          name: novasoft-dist
+          path: dist
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir sitio a Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Desplegar
+        id: deployment
+        uses: actions/deploy-pages@v4
