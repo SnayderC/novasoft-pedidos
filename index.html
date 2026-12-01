@@ -8,7 +8,7 @@
 </head>
 <body>
   <header>
-    <h1>NovaSoft</h1>
+    <h1 id="nombre-variante">NovaSoft</h1>
     <p>Registro de pedidos</p>
   </header>
 
@@ -27,6 +27,11 @@
       <label for="cantidad">Cantidad</label>
       <input id="cantidad" type="number" min="1" step="1" value="1">
 
+      <div data-feature="descuentos">
+        <label for="descuento">Descuento (%)</label>
+        <input id="descuento" type="number" min="0" max="100" step="1" value="0">
+      </div>
+
       <button id="btn-agregar" type="button">Agregar al pedido</button>
       <p id="mensaje" role="status"></p>
     </section>
@@ -34,12 +39,22 @@
     <section>
       <h2>Detalle</h2>
       <ul id="lista-items"></ul>
-      <p>Total: <strong id="total">$0.00</strong></p>
+      <p>Total (IVA 15 % + envío): <strong id="total">$0.00</strong></p>
+    </section>
+
+    <section data-feature="reportes">
+      <h2>Reporte estadístico</h2>
+      <p id="reporte">Agrega ítems para ver estadísticas.</p>
+      <button id="btn-exportar" type="button" data-feature="exportacion">Exportar CSV</button>
     </section>
   </main>
 
+  <script src="js/config.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/clientes.js"></script>
   <script src="js/pedidos.js"></script>
+  <script src="js/descuentos.js" data-feature="descuentos"></script>
+  <script src="js/reportes.js" data-feature="reportes"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

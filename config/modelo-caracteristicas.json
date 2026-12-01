@@ -1,0 +1,11 @@
+{
+  "producto": "NovaSoft Pedidos",
+  "caracteristicas": {
+    "clientes":   { "tipo": "obligatoria", "descripcion": "Selección y búsqueda de clientes" },
+    "pedidos":    { "tipo": "obligatoria", "descripcion": "Registro de ítems y cálculo del total" },
+    "calculoIVA": { "tipo": "obligatoria", "descripcion": "IVA 15 % + costo de envío" },
+    "descuentos": { "tipo": "opcional",    "descripcion": "Aplicar % de descuento al pedido" },
+    "reportes":   { "tipo": "opcional",    "descripcion": "Estadísticas del pedido" },
+    "exportacion":{ "tipo": "opcional",    "descripcion": "Exportar el pedido a CSV", "requiere": ["reportes"] }
+  }
+}
